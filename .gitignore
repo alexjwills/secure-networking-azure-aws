@@ -1,0 +1,18 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfplan
+crash.log
+crash.*.log
+tfplan
+
+# Python
+.env
+.venv/
+__pycache__/
+
+# Local notes
+PROGRESS-LOG.md
+*:Zone.Identifier
