@@ -25,6 +25,7 @@ resource "azurerm_linux_virtual_machine" "app" {
   resource_group_name   = azurerm_resource_group.network.name
   size                  = "Standard_B2ats_v2"
   zone                  = "1"
+  admin_username        = "azureuser"
   network_interface_ids = [azurerm_network_interface.vm_app.id]
 
   disable_password_authentication = true
