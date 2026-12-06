@@ -1,4 +1,6 @@
 resource "azurerm_public_ip" "bastion" {
+  count = var.compute_enabled ? 1 : 0
+
   name                = "pip-bastion-tf"
   location            = local.location
   resource_group_name = azurerm_resource_group.network.name
@@ -8,6 +10,8 @@ resource "azurerm_public_ip" "bastion" {
 }
 
 resource "azurerm_bastion_host" "hub" {
+  count = var.compute_enabled ? 1 : 0
+
   name                = "bas-hub-tf"
   location            = local.location
   resource_group_name = azurerm_resource_group.network.name
@@ -17,6 +21,6 @@ resource "azurerm_bastion_host" "hub" {
   ip_configuration {
     name                 = "configuration"
     subnet_id            = azurerm_subnet.hub_bastion.id
-    public_ip_address_id = azurerm_public_ip.bastion.id
+    public_ip_address_id = azurerm_public_ip.bastion[0].id
   }
 }

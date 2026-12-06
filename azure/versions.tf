@@ -26,3 +26,9 @@ variable "subscription_id" {
   type        = string
   description = "Azure Subscription ID"
 }
+
+variable "compute_enabled" {
+  description = "Build the test VM and Bastion. Off between test sessions to avoid hourly charges."
+  type        = bool
+  default     = false
+}
