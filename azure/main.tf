@@ -34,6 +34,13 @@ resource "azurerm_subnet" "hub_bastion" {
   address_prefixes     = ["10.0.2.0/26"]
 }
 
+resource "azurerm_subnet" "hub_firewall_mgmt" {
+  name                 = "AzureFirewallManagementSubnet"
+  resource_group_name  = azurerm_resource_group.network.name
+  virtual_network_name = azurerm_virtual_network.hub.name
+  address_prefixes     = ["10.0.3.0/26"]
+}
+
 resource "azurerm_virtual_network" "spoke_app" {
   name                = "vnet-spoke-app-tf"
   resource_group_name = azurerm_resource_group.network.name
@@ -154,6 +161,18 @@ resource "azurerm_network_security_group" "data_workload" {
     source_port_range          = "*"
     destination_port_range     = "22"
     source_address_prefix      = azurerm_subnet.hub_bastion.address_prefixes[0]
+    destination_address_prefix = "*"
+  }
+
+  security_rule {
+    name                       = "allow-ssh-from-app-workload"
+    priority                   = 110
+    direction                  = "Inbound"
+    access                     = "Allow"
+    protocol                   = "Tcp"
+    source_port_range          = "*"
+    destination_port_range     = "22"
+    source_address_prefix      = azurerm_subnet.app_workload.address_prefixes[0]
     destination_address_prefix = "*"
   }
 

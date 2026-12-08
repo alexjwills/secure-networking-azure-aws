@@ -32,3 +32,9 @@ variable "compute_enabled" {
   type        = bool
   default     = false
 }
+
+variable "firewall_enabled" {
+  description = "Build Azure Firewall, its policy and the spoke route tables. Off between test sessions because it bills by the hour."
+  type        = bool
+  default     = false
+}
