@@ -78,6 +78,13 @@ resource "azurerm_subnet" "data_workload" {
   address_prefixes     = ["10.2.1.0/24"]
 }
 
+resource "azurerm_subnet" "app_web" {
+  name                 = "snet-web"
+  resource_group_name  = azurerm_resource_group.network.name
+  virtual_network_name = azurerm_virtual_network.spoke_app.name
+  address_prefixes     = ["10.1.3.0/24"]
+}
+
 resource "azurerm_virtual_network_peering" "hub_to_app" {
   name                      = "peer-hub-to-spoke-app"
   resource_group_name       = azurerm_resource_group.network.name
@@ -192,4 +199,56 @@ resource "azurerm_network_security_group" "data_workload" {
 resource "azurerm_subnet_network_security_group_association" "data_workload" {
   subnet_id                 = azurerm_subnet.data_workload.id
   network_security_group_id = azurerm_network_security_group.data_workload.id
+}
+
+resource "azurerm_network_security_group" "app_web" {
+  count = var.web_enabled ? 1 : 0
+
+  name                = "nsg-spoke-app-web-tf"
+  location            = local.location
+  resource_group_name = azurerm_resource_group.network.name
+  tags                = local.tags
+
+  security_rule {
+    name                       = "allow-http-from-my-ip"
+    priority                   = 100
+    direction                  = "Inbound"
+    access                     = "Allow"
+    protocol                   = "Tcp"
+    source_port_range          = "*"
+    destination_port_range     = "80"
+    source_address_prefix      = var.my_ip
+    destination_address_prefix = "*"
+  }
+
+  security_rule {
+    name                       = "allow-lb-probe"
+    priority                   = 200
+    direction                  = "Inbound"
+    access                     = "Allow"
+    protocol                   = "Tcp"
+    source_port_range          = "*"
+    destination_port_range     = "80"
+    source_address_prefix      = "AzureLoadBalancer"
+    destination_address_prefix = "*"
+  }
+
+  security_rule {
+    name                       = "deny-vnet-inbound"
+    priority                   = 4000
+    direction                  = "Inbound"
+    access                     = "Deny"
+    protocol                   = "*"
+    source_port_range          = "*"
+    destination_port_range     = "*"
+    source_address_prefix      = "VirtualNetwork"
+    destination_address_prefix = "*"
+  }
+}
+
+resource "azurerm_subnet_network_security_group_association" "app_web" {
+  count = var.web_enabled ? 1 : 0
+
+  subnet_id                 = azurerm_subnet.app_web.id
+  network_security_group_id = azurerm_network_security_group.app_web[0].id
 }

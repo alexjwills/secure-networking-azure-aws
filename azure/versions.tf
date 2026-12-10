@@ -38,3 +38,16 @@ variable "firewall_enabled" {
   type        = bool
   default     = false
 }
+
+variable "web_enabled" {
+  description = "Build the load-balanced web VMs. Off between test sessions to avoid hourly charges."
+  type        = bool
+  default     = false
+}
+
+variable "my_ip" {
+  description = "Public IP allowed to reach the web tier, in CIDR form (x.x.x.x/32). Set with TF_VAR_my_ip."
+  type        = string
+  default     = null
+  sensitive   = true
+}
