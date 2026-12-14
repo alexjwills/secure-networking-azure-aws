@@ -29,3 +29,15 @@ provider "aws" {
     }
   }
 }
+
+variable "compute_enabled" {
+  description = "Build the SSM endpoints and test instance. Off between test sessions because endpoints bill hourly."
+  type        = bool
+  default     = false
+}
+
+variable "nat_enabled" {
+  description = "Build a NAT gateway for outbound internet from the private subnets. Off by default: billed hourly and per GB."
+  type        = bool
+  default     = false
+}

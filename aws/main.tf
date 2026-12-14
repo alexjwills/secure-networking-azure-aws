@@ -68,3 +68,30 @@ resource "aws_route_table_association" "private" {
   subnet_id      = aws_subnet.private[count.index].id
   route_table_id = aws_route_table.private.id
 }
+
+resource "aws_eip" "nat" {
+  count = var.nat_enabled ? 1 : 0
+
+  domain = "vpc"
+  tags   = { Name = "eip-nat-tf" }
+}
+
+# Lives in a PUBLIC subnet, because it needs the internet gateway route itself
+resource "aws_nat_gateway" "main" {
+  count = var.nat_enabled ? 1 : 0
+
+  allocation_id = aws_eip.nat[0].id
+  subnet_id     = aws_subnet.public[0].id
+  tags          = { Name = "nat-secure-networking-tf" }
+
+  depends_on = [aws_internet_gateway.main]
+}
+
+# Gives the private subnets a way out, through the NAT gateway
+resource "aws_route" "private_nat" {
+  count = var.nat_enabled ? 1 : 0
+
+  route_table_id         = aws_route_table.private.id
+  destination_cidr_block = "0.0.0.0/0"
+  nat_gateway_id         = aws_nat_gateway.main[0].id
+}
