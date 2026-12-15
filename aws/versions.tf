@@ -41,3 +41,16 @@ variable "nat_enabled" {
   type        = bool
   default     = false
 }
+
+variable "web_enabled" {
+  description = "Build the ALB and Auto Scaling web tier (billed hourly)"
+  type        = bool
+  default     = false
+}
+
+variable "my_ip" {
+  description = "My home public IP in CIDR form, set with TF_VAR_my_ip"
+  type        = string
+  default     = null
+  sensitive   = true
+}
