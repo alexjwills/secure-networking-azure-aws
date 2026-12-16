@@ -135,6 +135,7 @@ resource "azurerm_network_security_group" "app_workload" {
     destination_address_prefix = "*"
   }
 
+  # AllowVnetInBound at 65000 includes peered VNets, so deny VNet traffic that isn't allowed above
   security_rule {
     name                       = "deny-vnet-inbound"
     priority                   = 4000
@@ -171,6 +172,7 @@ resource "azurerm_network_security_group" "data_workload" {
     destination_address_prefix = "*"
   }
 
+  # Azure Firewall doesn't SNAT private traffic, so the source is the app subnet, not the firewall
   security_rule {
     name                       = "allow-ssh-from-app-workload"
     priority                   = 110
@@ -221,6 +223,7 @@ resource "azurerm_network_security_group" "app_web" {
     destination_address_prefix = "*"
   }
 
+  # Health probes come from 168.63.129.16, which the VirtualNetwork deny at 4000 would otherwise catch
   security_rule {
     name                       = "allow-lb-probe"
     priority                   = 200

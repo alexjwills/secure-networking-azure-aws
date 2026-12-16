@@ -16,7 +16,7 @@ resource "aws_iam_role_policy_attachment" "ssm_core" {
   policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
 }
 
-# Lets the test instance read and write objects in the B7d test bucket only.
+# Lets the test instance read and write objects in the gateway endpoint test bucket only.
 resource "aws_iam_role_policy" "ssm_instance_s3_test" {
   name = "s3-vpce-test-objects"
   role = aws_iam_role.ssm_instance.name

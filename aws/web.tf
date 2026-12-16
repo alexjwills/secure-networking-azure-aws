@@ -77,7 +77,7 @@ resource "aws_launch_template" "web" {
   instance_type = "t3.micro"
   user_data     = base64encode(local.web_user_data)
 
-  # No instance profile: these instances never call AWS so they get no role at all.
+  # No instance profile: these instances never call AWS, so they get no role at all.
   vpc_security_group_ids = [aws_security_group.web_instance[0].id]
 
   metadata_options {

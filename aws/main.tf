@@ -76,7 +76,7 @@ resource "aws_eip" "nat" {
   tags   = { Name = "eip-nat-tf" }
 }
 
-# Lives in a PUBLIC subnet, because it needs the internet gateway route itself
+# Lives in a public subnet, because it needs the internet gateway route itself
 resource "aws_nat_gateway" "main" {
   count = var.nat_enabled ? 1 : 0
 
