@@ -11,53 +11,49 @@ I built it between 28th November and 16th December 2026. It follows on from [aba
 ### Azure
 
 ```mermaid
-flowchart LR
+flowchart TB
   me(("my IP"))
+  lb["Standard load balancer<br/>zone-redundant public IP"]
   subgraph hub["vnet-hub-tf 10.0.0.0/16"]
     bas["Bastion Basic"]
     afw["Azure Firewall Basic<br/>10.0.1.4"]
   end
   subgraph app["vnet-spoke-app-tf 10.1.0.0/16"]
+    web["vm-web-0, vm-web-1<br/>zones 1 and 2"]
     vmapp["vm-app-tf<br/>managed identity"]
     pe["private endpoint<br/>10.1.2.4"]
-    web["vm-web-0 and vm-web-1<br/>zones 1 and 2"]
   end
   subgraph data["vnet-spoke-data-tf 10.2.0.0/16"]
     vmdata["vm-data-tf"]
   end
   st[("storage account<br/>public access disabled")]
-  lb["Standard load balancer"]
+  me -- "HTTP 80" --> lb --> web
   bas -- "SSH over peering" --> vmapp
   vmapp -- "TCP 22 via route table" --> afw
   afw -- "allowed by policy" --> vmdata
   vmapp -- "HTTPS, private DNS" --> pe --> st
-  me -- "HTTP 80" --> lb --> web
 ```
 
 ### AWS
 
 ```mermaid
-flowchart TB
+flowchart LR
   me(("my IP"))
-  console(("me, in the console"))
   subgraph vpc["VPC 10.10.0.0/16"]
-    subgraph pub["public subnets, eu-west-2a and 2b"]
-      alb["Application Load Balancer"]
-      nat["NAT gateway (optional)"]
+    subgraph pub["public subnets, 2a and 2b"]
+      alb["Application<br/>Load Balancer"]
     end
-    subgraph priv["private subnets, eu-west-2a and 2b"]
+    subgraph priv["private subnets, 2a and 2b"]
       asg["Auto Scaling group<br/>one instance per zone"]
       ec2["ssm-test-tf<br/>no inbound rules"]
-      vpce["interface endpoints<br/>ssm, ssmmessages, ec2messages"]
+      vpce["SSM interface<br/>endpoints"]
     end
-    s3gw["S3 gateway endpoint<br/>route in the private route table"]
+    s3gw["S3 gateway endpoint<br/>route in private route table"]
   end
-  ssmsvc["AWS Systems Manager"]
+  ssm["Systems Manager"]
   bucket[("test bucket<br/>endpoint-only policy")]
-  me -- "HTTP 80" --> alb
-  alb -- "HTTP 80" --> asg
-  ec2 -- "HTTPS" --> vpce --> ssmsvc
-  console --> ssmsvc
+  me -- "HTTP 80" --> alb -- "HTTP 80" --> asg
+  ec2 -- "HTTPS" --> vpce --> ssm
   ec2 -- "HTTPS" --> s3gw --> bucket
 ```
 
