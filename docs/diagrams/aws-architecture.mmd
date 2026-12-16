@@ -1,0 +1,18 @@
+flowchart LR
+  me(("my IP"))
+  subgraph vpc["VPC 10.10.0.0/16"]
+    subgraph pub["public subnets, 2a and 2b"]
+      alb["Application<br/>Load Balancer"]
+    end
+    subgraph priv["private subnets, 2a and 2b"]
+      asg["Auto Scaling group<br/>one instance per zone"]
+      ec2["ssm-test-tf<br/>no inbound rules"]
+      vpce["SSM interface<br/>endpoints"]
+    end
+    s3gw["S3 gateway endpoint<br/>route in private route table"]
+  end
+  ssm["Systems Manager"]
+  bucket[("test bucket<br/>endpoint-only policy")]
+  me -- "HTTP 80" --> alb -- "HTTP 80" --> asg
+  ec2 -- "HTTPS" --> vpce --> ssm
+  ec2 -- "HTTPS" --> s3gw --> bucket
