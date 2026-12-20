@@ -40,7 +40,7 @@ I built it between 28th November and 16th December 2026. It follows on from [aba
 
 Every stage was tested against the real build. A few of the results:
 
-- From my laptop, the storage account returned `403 AuthorizationFailure` while a VM in the app spoke read the same blob over the private endpoint.
+- From my PC, the storage account returned `403 AuthorizationFailure` while a VM in the app spoke read the same blob over the private endpoint.
 - Through Azure Firewall, SSH to the data VM connected and every other port failed. Port 80 looked open to `nc` because the firewall completes web handshakes itself, then returns `470` to a real request.
 - The private EC2 instance had no internet access but could reach SSM and S3 through endpoints. My administrator user was refused by the bucket with an explicit deny.
 - After I terminated an instance, the Auto Scaling group had a replacement serving traffic in about 1 minute 45 seconds.
@@ -155,7 +155,7 @@ docs/
 - No flow logs or alerting on either cloud.
 - The interface endpoints are in one zone to save cost.
 - The Auto Scaling group has a fixed size of two and no scaling policy.
-- Changes are applied from my laptop. There's no pipeline or automated tflint and Checkov run in this repo yet.
+- Changes are applied from my PC. There's no pipeline or automated tflint and Checkov run in this repo yet.
 - The private DNS zone is linked to one spoke rather than served centrally from the hub.
 - State versions in the AWS bucket can still be deleted by anyone with `s3:DeleteObjectVersion`. There's no Object Lock or replication.
 - Nothing backs up data. Terraform rebuilds the storage account but not what was in it.

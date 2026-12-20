@@ -19,7 +19,7 @@ With no route for the data spoke, traffic to it matches Azure's `10.0.0.0/8` sys
 
 The storage account has `public_network_access = "Disabled"`.
 
-| | VM in the app spoke | My laptop |
+| | VM in the app spoke | My PC |
 | --- | --- | --- |
 | DNS answer for the blob endpoint | `10.1.2.4` | a public IP |
 | `PUT data/test.txt` with a bearer token | `201` | not attempted |
@@ -105,8 +105,8 @@ The private route table sends the S3 prefix list for eu-west-2 to the gateway en
 | `getent hosts s3.eu-west-2.amazonaws.com` on the instance | public S3 addresses |
 | `curl https://example.com` on the instance | `000` |
 | upload and read a file from the instance | both worked |
-| upload from my laptop, as an administrator | `AccessDenied`, "with an explicit deny in a resource-based policy" |
-| `aws s3api get-object` on the instance's file from my laptop | `AccessDenied`, explicit deny |
+| upload from my PC, as an administrator | `AccessDenied`, "with an explicit deny in a resource-based policy" |
+| `aws s3api get-object` on the instance's file from my PC | `AccessDenied`, explicit deny |
 
 ## Recovery
 
