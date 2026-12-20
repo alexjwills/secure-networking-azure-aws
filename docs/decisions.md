@@ -6,7 +6,7 @@ Azure's default `AllowVnetInBound` rule covers peered VNets as well as the local
 
 ## Public network access disabled on storage
 
-I didn't add a firewall rule for my own IP. With public access off, the private endpoint is the only way in, and the 403 from my laptop shows it. Terraform on my laptop can't reach the storage data plane either. The container is created with `storage_account_id`, through Resource Manager.
+I didn't add a firewall rule for my own IP. With public access off, the private endpoint is the only way in, and the 403 from my PC shows it. Terraform on my PC can't reach the storage data plane either. The container is created with `storage_account_id`, through Resource Manager.
 
 ## Private DNS linked to one spoke
 
